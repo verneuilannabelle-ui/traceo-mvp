@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traceo — MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-900:#12232E;
+    --navy-800:#17303E;
+    --navy-700:#1E3E50;
+    --brass:#B8923F;
+    --brass-light:#D9B872;
+    --paper:#F6F3EC;
+    --paper-line:#E4DFCF;
+    --panel:#FFFFFF;
+    --ink:#1D2530;
+    --ink-soft:#5B6472;
+    --success:#2F7D5C;
+    --success-bg:#E4F3EA;
+    --warning:#B8792E;
+    --warning-bg:#FBEEDD;
+    --danger:#B14444;
+    --danger-bg:#F8E6E6;
+    --info:#3D6C8A;
+    --info-bg:#E4EEF2;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(18,35,46,0.06), 0 4px 14px rgba(18,35,46,0.05);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    display:flex;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand{font-family:'Fraunces', serif;}
+  code, .mono, .num{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:236px;
+    flex-shrink:0;
+    background:var(--navy-900);
+    color:#EDEFEF;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    padding:22px 22px 18px;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    color:#fff;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .brand small{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:10.5px;
+    font-weight:500;
+    color:var(--brass-light);
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+  }
+  nav.modules{padding:14px 10px; flex:1; overflow-y:auto;}
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:10px 12px;
+    border-radius:8px;
+    color:#B9C3CA;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    margin-bottom:2px;
+    transition:background .15s ease, color .15s ease;
+    user-select:none;
+  }
+  .nav-item .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--brass-light);
+    opacity:.75;
+    margin-right:2px;
+    width:20px;
+    flex-shrink:0;
+  }
+  .nav-item svg{flex-shrink:0; opacity:.85;}
+  .nav-item:hover{background:rgba(255,255,255,0.06); color:#fff;}
+  .nav-item.active{background:var(--navy-700); color:#fff;}
+  .nav-item.active .tag{opacity:1;}
+  .sidebar-foot{
+    padding:16px 20px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    font-size:11px;
+    color:#7C8894;
+    line-height:1.5;
+  }
+
+  /* ---------- Main ---------- */
+  .main{flex:1; display:flex; flex-direction:column; min-width:0;}
+  .topbar{
+    height:60px;
+    background:var(--panel);
+    border-bottom:1px solid var(--paper-line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 26px;
+    position:sticky;
+    top:0;
+    z-index:5;
+  }
+  .etab-select{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    padding:7px 12px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .etab-select .dot{width:7px;height:7px;border-radius:50%;background:var(--success);}
+  .topbar-right{display:flex; align-items:center; gap:16px;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink-soft); cursor:pointer; border:1px solid transparent;
+  }
+  .icon-btn:hover{background:var(--paper); border-color:var(--paper-line);}
+  .avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--brass); color:#fff; font-weight:600; font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+  }
+
+  .content{padding:30px 34px 60px; max-width:1180px; width:100%;}
+  .page-head{margin-bottom:24px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--brass);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .page-head h1{font-size:26px; font-weight:600; margin:0 0 6px; color:var(--navy-900);}
+  .page-head p{margin:0; color:var(--ink-soft); font-size:13.5px; max-width:640px;}
+  .ledger-rule{
+    margin-top:16px;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--paper-line) 0 6px, transparent 6px 10px);
+  }
+
+  /* ---------- Sections ---------- */
+  .section{display:none;}
+  .section.active{display:block; animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  /* KPI cards */
+  .kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:26px;}
+  .kpi{
+    background:var(--panel); border:1px solid var(--paper-line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .kpi .label{font-size:11.5px; color:var(--ink-soft); font-weight:500; margin-bottom:8px; text-transform:uppercase; letter-spacing:.04em;}
+  .kpi .value{font-family:'Fraunces',serif; font-size:26px; font-weight:600; color:var(--navy-900);}
+  .kpi .delta{font-size:11.5px; margin-top:6px; font-weight:500;}
+  .delta.up{color:var(--success);}
+  .delta.warn{color:var(--warning);}
+
+  /* toolbar */
+  .toolbar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .search{
+    flex:1; min-width:200px; display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--paper-line); border-radius:8px;
+    padding:8px 12px; color:var(--ink-soft); font-size:13px;
+  }
+  .search input{border:none; outline:none; background:transparent; font-size:13px; width:100%; font-family:inherit; color:var(--ink);}
+  .btn{
+    border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
+    border:1px solid var(--paper-line); background:var(--panel); color:var(--ink); white-space:nowrap;
+    transition:all .15s ease; font-family:inherit;
+  }
+  .btn:hover{border-color:var(--brass); color:var(--navy-900);}
+  .btn.primary{background:var(--navy-900); color:#fff; border-color:var(--navy-900);}
+  .btn.primary:hover{background:var(--navy-700);}
+  .btn.brass{background:var(--brass); color:#fff; border-color:var(--brass);}
+  .btn.brass:hover{background:#a37f34;}
+
+  /* table */
+  .panel{background:var(--panel); border:1px solid var(--paper-line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:22px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left; padding:11px 16px; background:#FBFAF6; color:var(--ink-soft);
+    font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    border-bottom:1px solid var(--paper-line);
+  }
+  tbody td{padding:12px 16px; border-bottom:1px solid var(--paper-line); color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FBFAF6;}
+  .cell-num{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--ink-soft);}
+
+  /* stamp badge — signature element */
+  .stamp{
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px; font-weight:500; letter-spacing:.03em; text-transform:uppercase;
+    padding:3px 9px 3px 8px;
+    border-radius:3px;
+    border:1.5px solid currentColor;
+    transform:rotate(-1.3deg);
+    position:relative;
+  }
+  .stamp::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+  .stamp.success{color:var(--success); background:var(--success-bg);}
+  .stamp.warning{color:var(--warning); background:var(--warning-bg);}
+  .stamp.danger{color:var(--danger); background:var(--danger-bg);}
+  .stamp.info{color:var(--info); background:var(--info-bg);}
+
+  /* subtabs */
+  .subtabs{display:flex; gap:4px; margin-bottom:18px; border-bottom:1px solid var(--paper-line);}
+  .subtab{
+    padding:9px 14px; font-size:13px; font-weight:500; color:var(--ink-soft); cursor:pointer;
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .subtab:hover{color:var(--ink);}
+  .subtab.active{color:var(--navy-900); border-color:var(--brass); font-weight:600;}
+  .subsection{display:none;}
+  .subsection.active{display:block;}
+
+  /* form */
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:22px;}
+  .form-grid.full{grid-template-columns:1fr;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field.span2{grid-column:1/-1;}
+  .field label{font-size:12px; font-weight:600; color:var(--ink-soft);}
+  .field label .req{color:var(--danger);}
+  .field input, .field select, .field textarea{
+    border:1px solid var(--paper-line); border-radius:7px; padding:9px 11px;
+    font-size:13.5px; font-family:inherit; color:var(--ink); background:#FEFDFB;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--brass-light); outline-offset:1px; border-color:var(--brass);}
+  .form-actions{display:flex; justify-content:flex-end; gap:10px; padding:16px 22px; background:#FBFAF6; border-top:1px solid var(--paper-line);}
+  details.form-panel{background:var(--panel); border:1px solid var(--paper-line); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:22px;}
+  details.form-panel summary{
+    list-style:none; cursor:pointer; padding:16px 22px; font-weight:600; font-size:14px;
+    display:flex; align-items:center; justify-content:space-between; color:var(--navy-900);
+  }
+  details.form-panel summary::-webkit-details-marker{display:none;}
+  details.form-panel summary .chev{transition:transform .2s ease; color:var(--brass);}
+  details.form-panel[open] summary .chev{transform:rotate(180deg);}
+  details.form-panel[open] summary{border-bottom:1px solid var(--paper-line);}
+
+  /* gallery */
+  .gallery{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:24px;}
+  .obj-card{background:var(--panel); border:1px solid var(--paper-line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);}
+  .obj-photo{height:120px; position:relative;}
+  .obj-photo .qr{
+    position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:4px;
+    background:
+      linear-gradient(#fff 0 0) content-box,
+      repeating-conic-gradient(#233 0 25%, #fff 0 50%) 0 0/8px 8px;
+    padding:2px; border:1px solid rgba(0,0,0,.15);
+  }
+  .obj-body{padding:12px 13px;}
+  .obj-body .inv{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); margin-bottom:4px;}
+  .obj-body .name{font-weight:600; font-size:13.5px; margin-bottom:8px;}
+  .obj-meta{display:flex; justify-content:space-between; align-items:center; font-size:12.5px;}
+  .obj-meta .price{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--navy-900);}
+
+  /* info box */
+  .info-box{
+    background:var(--info-bg); border:1px solid #C6DAE3; border-left:3px solid var(--info);
+    border-radius:7px; padding:14px 16px; font-size:12.5px; color:#2C4D5E; margin-bottom:20px;
+  }
+  .info-box code{background:rgba(61,108,138,.1); padding:1px 5px; border-radius:4px;}
+
+  /* bars */
+  .bars{display:flex; align-items:flex-end; gap:10px; height:150px; padding:16px 20px 0;}
+  .bar{flex:1; background:linear-gradient(180deg, var(--brass-light), var(--brass)); border-radius:5px 5px 0 0; position:relative;}
+  .bar span{position:absolute; bottom:-20px; left:0; right:0; text-align:center; font-size:10.5px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+
+  /* risk grid */
+  .risk-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:20px;}
+  .risk-cell{aspect-ratio:1.4; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:#fff;}
+
+  /* two-col layout */
+  .cols{display:grid; grid-template-columns:220px 1fr; gap:20px; align-items:start;}
+  .submenu{background:var(--panel); border:1px solid var(--paper-line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;}
+  .submenu-item{padding:11px 16px; font-size:13px; font-weight:500; color:var(--ink-soft); cursor:pointer; border-bottom:1px solid var(--paper-line);}
+  .submenu-item:last-child{border-bottom:none;}
+  .submenu-item:hover{background:#FBFAF6; color:var(--ink);}
+  .submenu-item.active{background:var(--navy-900); color:#fff;}
+
+  .helper{font-size:12px; color:var(--ink-soft); margin-top:14px;}
+  .badge-dot{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft);}
+  .badge-dot .d{width:7px; height:7px; border-radius:50%; background:var(--success);}
+
+  ::-webkit-scrollbar{width:9px; height:9px;}
+  ::-webkit-scrollbar-thumb{background:#3a4e5a; border-radius:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  @media (max-width:900px){
+    .sidebar{position:fixed; left:0; top:0; height:100vh; transform:translateX(-100%); transition:transform .2s ease; z-index:20;}
+    .sidebar.open{transform:translateX(0);}
+    .content{padding:20px;}
+    .cols{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">Traceo <small>MVP v0.1</small></div>
+  <nav class="modules">
+    <div class="nav-item active" data-target="m1"><span class="tag">M1</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      Registre de police</div>
+    <div class="nav-item" data-target="m2"><span class="tag">M2</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>
+      Stock</div>
+    <div class="nav-item" data-target="m3"><span class="tag">M3</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+      Ventes &amp; TVA</div>
+    <div class="nav-item" data-target="m4"><span class="tag">M4</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3.5v5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5v-5L12 3z"/></svg>
+      LCB-FT</div>
+    <div class="nav-item" data-target="m5"><span class="tag">M5</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M4 12h2m12 0h2M12 4v2m0 12v2M6.3 6.3l1.4 1.4m8.6 8.6l1.4 1.4M6.3 17.7l1.4-1.4m8.6-8.6l1.4-1.4"/></svg>
+      Paramètres</div>
+    <div class="nav-item" data-target="m6"><span class="tag">M6</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.4-3.6 4-5.4 7-5.4s5.6 1.8 7 5.4"/></svg>
+      Mon compte</div>
+    <div class="nav-item" data-target="m7"><span class="tag">M7</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.5a2.8 2.8 0 1 1 3.9 2.6c-.9.5-1.1 1-1.1 1.9"/><circle cx="12" cy="17" r=".3" fill="currentColor"/></svg>
+      Support</div>
+  </nav>
+  <div class="sidebar-foot">Antiquités &amp; Brocante Lefèvre<br>SIRET 812 456 903 00021</div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="etab-select"><span class="dot"></span>Établissement — Antiquités Lefèvre, Rouen
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+      <div class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+      <div class="avatar">EV</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ======================= M1 REGISTRE DE POLICE ======================= -->
+    <section class="section active" id="m1">
+      <div class="page-head">
+        <div class="eyebrow">Module M1</div>
+        <h1>Registre de police</h1>
+        <p>Registre d'objets mobiliers — conforme à l'arrêté du 24 juillet 2009 et à l'article 321-7 du Code pénal. Intégrité, horodatage et conservation 10 ans garantis.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="label">Fiches ce mois</div><div class="value">142</div><div class="delta up">+18 vs mois dernier</div></div>
+        <div class="kpi"><div class="label">En attente de validation</div><div class="value">6</div><div class="delta warn">à traiter sous 24h</div></div>
+        <div class="kpi"><div class="label">Dernier contrôle</div><div class="value">—</div><div class="delta up">registre conforme</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Rechercher un objet, un vendeur, un n° d'ordre…"></div>
+        <button class="btn">Filtres</button>
+        <button class="btn">Export PDF</button>
+        <button class="btn brass">Mode contrôle</button>
+      </div>
+
+      <details class="form-panel">
+        <summary>+ Nouvelle fiche d'achat <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="form-grid">
+          <div class="field"><label>Nom du vendeur <span class="req">*</span></label><input placeholder="Dupont"></div>
+          <div class="field"><label>Prénom <span class="req">*</span></label><input placeholder="Marie"></div>
+          <div class="field"><label>Adresse <span class="req">*</span></label><input placeholder="12 rue des Antiquaires, 76000 Rouen"></div>
+          <div class="field"><label>Pièce d'identité <span class="req">*</span></label><input placeholder="CNI n° 1234567890"></div>
+          <div class="field span2"><label>Description de l'objet <span class="req">*</span></label><textarea rows="2" placeholder="Nature, style, signes distinctifs, signature éventuelle…"></textarea></div>
+          <div class="field"><label>N° d'ordre <span class="req">*</span></label><input class="mono" placeholder="ROM-2026-0142" disabled></div>
+          <div class="field"><label>Prix d'achat <span class="req">*</span></label><input placeholder="€"></div>
+          <div class="field"><label>Mode de règlement</label><select><option>Espèces</option><option>Chèque</option><option>Virement</option></select></div>
+          <div class="field"><label>Photo de l'objet</label><input type="file"></div>
+        </div>
+        <div class="form-actions"><button class="btn">Annuler</button><button class="btn primary">Valider la fiche</button></div>
+      </details>
+
+      <div class="panel">
+        <table>
+          <thead><tr><th>N° ordre</th><th>Date</th><th>Objet</th><th>Vendeur</th><th>Prix d'achat</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="cell-num">ROM-2026-0142</td><td>05/07/2026</td><td>Commode Louis-Philippe</td><td>M. Dupont</td><td class="cell-num">480 €</td><td><span class="stamp warning">En attente</span></td><td><button class="btn">Voir</button></td></tr>
+            <tr><td class="cell-num">ROM-2026-0141</td><td>04/07/2026</td><td>Bracelet argent 925</td><td>Mme Lenoir</td><td class="cell-num">65 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
+            <tr><td class="cell-num">ROM-2026-0140</td><td>04/07/2026</td><td>Lot vaisselle Limoges</td><td>M. Faucher</td><td class="cell-num">120 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
+            <tr><td class="cell-num">ROM-2026-0139</td><td>03/07/2026</td><td>Miroir doré XIXe</td><td>Mme Auber</td><td class="cell-num">310 €</td><td><span class="stamp warning">En attente</span></td><td><button class="btn">Voir</button></td></tr>
+            <tr><td class="cell-num">ROM-2026-0138</td><td>02/07/2026</td><td>Fauteuil crapaud</td><td>M. Simonet</td><td class="cell-num">150 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================= M2 STOCK ======================= -->
+    <section class="section" id="m2">
+      <div class="page-head">
+        <div class="eyebrow">Module M2</div>
+        <h1>Stock</h1>
+        <p>Inventaire en temps réel, rapproché automatiquement avec le registre de police et les ventes.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="label">Objets en stock</div><div class="value">318</div></div>
+        <div class="kpi"><div class="label">Valeur stock</div><div class="value">42 900 €</div></div>
+        <div class="kpi"><div class="label">Taux de rotation</div><div class="value">2,1×</div><div class="delta up">/an</div></div>
+        <div class="kpi"><div class="label">Marge moyenne</div><div class="value">38 %</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Rechercher un objet en stock…"></div>
+        <select class="btn"><option>Toutes catégories</option><option>Mobilier</option><option>Bijouterie</option><option>Arts de la table</option></select>
+        <select class="btn"><option>Tous statuts</option><option>Disponible</option><option>Réservé</option><option>Vendu</option></select>
+      </div>
+
+      <div class="gallery">
+        <div class="obj-card">
+          <div class="obj-photo" style="background:linear-gradient(135deg,#C9A671,#8B6B3F);"><div class="qr"></div></div>
+          <div class="obj-body">
+            <div class="inv">INV-3021</div>
+            <div class="name">Commode Louis-Philippe</div>
+            <div class="obj-meta"><span class="price">890 €</span><span class="stamp success">Marge 42%</span></div>
+          </div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-photo" style="background:linear-gradient(135deg,#7C8FA3,#455A6B);"><div class="qr"></div></div>
+          <div class="obj-body">
+            <div class="inv">INV-3022</div>
+            <div class="name">Bracelet argent 925</div>
+            <div class="obj-meta"><span class="price">140 €</span><span class="stamp success">Marge 54%</span></div>
+          </div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-photo" style="background:linear-gradient(135deg,#B98E8E,#7A4B4B);"><div class="qr"></div></div>
+          <div class="obj-body">
+            <div class="inv">INV-3018</div>
+            <div class="name">Miroir doré XIXe</div>
+            <div class="obj-meta"><span class="price">590 €</span><span class="stamp warning">Marge 22%</span></div>
+          </div>
+        </div>
+        <div class="obj-card">
+          <div class="obj-photo" style="background:linear-gradient(135deg,#9FB08B,#5C6E48);"><div class="qr"></div></div>
+          <div class="obj-body">
+            <div class="inv">INV-3005</div>
+            <div class="name">Lot vaisselle Limoges</div>
+            <div class="obj-meta"><span class="price">240 €</span><span class="stamp success">Marge 50%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= M3 VENTES & TVA ======================= -->
+    <section class="section" id="m3">
+      <div class="page-head">
+        <div class="eyebrow">Module M3</div>
+        <h1>Ventes &amp; TVA</h1>
+        <p>Facturation, suivi de la TVA sur marge et export comptable pour votre cabinet.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="label">CA du mois</div><div class="value">18 240 €</div><div class="delta up">+6,4%</div></div>
+        <div class="kpi"><div class="label">TVA collectée</div><div class="value">1 380 €</div></div>
+        <div class="kpi"><div class="label">Marge globale</div><div class="value">39 %</div></div>
+      </div>
+
+      <div class="subtabs">
+        <div class="subtab active" data-sub="m3-journal">Journal</div>
+        <div class="subtab" data-sub="m3-tva">Tableau TVA</div>
+        <div class="subtab" data-sub="m3-export">Export compta</div>
+        <div class="subtab" data-sub="m3-stats">Statistiques</div>
+      </div>
+
+      <div class="subsection active" id="m3-journal">
+        <div class="toolbar">
+          <button class="btn primary">+ Nouvelle facture</button>
+          <button class="btn">Filtrer par régime</button>
+        </div>
+        <div class="panel">
+          <table>
+            <thead><tr><th>N° facture</th><th>Date</th><th>Client</th><th>Objet</th><th>Régime TVA</th><th>Montant TTC</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-num">FA-2026-0311</td><td>05/07/2026</td><td>M. Rivière</td><td>Commode Louis-Philippe</td><td><span class="stamp success">Marge</span></td><td class="cell-num">890 €</td></tr>
+              <tr><td class="cell-num">FA-2026-0310</td><td>04/07/2026</td><td>Galerie Ambre</td><td>Miroir doré XIXe</td><td><span class="stamp warning">Normal</span></td><td class="cell-num">590 €</td></tr>
+              <tr><td class="cell-num">FA-2026-0309</td><td>03/07/2026</td><td>Particulier</td><td>Bracelet argent 925</td><td><span class="stamp success">Marge</span></td><td class="cell-num">140 €</td></tr>
+              <tr><td class="cell-num">AV-2026-0004</td><td>02/07/2026</td><td>Mme Salignac</td><td>Avoir — retour lustre</td><td><span class="stamp info">Avoir</span></td><td class="cell-num">-95 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subsection" id="m3-tva">
+        <div class="info-box">Régime de la marge (art. 297A CGI) : TVA calculée sur la différence entre prix de vente et prix d'achat, mention obligatoire <code>« Régime particulier — biens d'occasion »</code>, TVA non apparente sur la facture.</div>
+        <div class="panel">
+          <table>
+            <thead><tr><th>Régime</th><th>Base imposable</th><th>Taux</th><th>TVA due</th></tr></thead>
+            <tbody>
+              <tr><td>Marge (biens d'occasion)</td><td class="cell-num">3 940 €</td><td class="cell-num">20 %</td><td class="cell-num">788 €</td></tr>
+              <tr><td>Régime normal</td><td class="cell-num">2 950 €</td><td class="cell-num">20 %</td><td class="cell-num">590 €</td></tr>
+              <tr><td>Taux réduit (livres, art)</td><td class="cell-num">120 €</td><td class="cell-num">5,5 %</td><td class="cell-num">6,60 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subsection" id="m3-export">
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field"><label>Format d'export</label><select><option>FEC (Fichier des Écritures Comptables)</option><option>CSV</option><option>Pennylane</option></select></div>
+            <div class="field"><label>Période</label><select><option>Juillet 2026</option><option>2e trimestre 2026</option><option>Exercice 2026</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn primary">Générer l'export</button></div>
+        </div>
+        <div class="helper">Derniers exports : FEC_Juin2026.txt · FEC_Mai2026.txt · FEC_Avril2026.txt</div>
+      </div>
+
+      <div class="subsection" id="m3-stats">
+        <div class="panel">
+          <div class="bars">
+            <div class="bar" style="height:55%"><span>Fév</span></div>
+            <div class="bar" style="height:68%"><span>Mars</span></div>
+            <div class="bar" style="height:48%"><span>Avr</span></div>
+            <div class="bar" style="height:80%"><span>Mai</span></div>
+            <div class="bar" style="height:72%"><span>Juin</span></div>
+            <div class="bar" style="height:92%"><span>Juil</span></div>
+          </div>
+          <div style="height:34px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= M4 LCB-FT ======================= -->
+    <section class="section" id="m4">
+      <div class="page-head">
+        <div class="eyebrow">Module M4</div>
+        <h1>LCB-FT</h1>
+        <p>Lutte contre le blanchiment et le financement du terrorisme — suivi des tiers (fournisseurs et acheteurs professionnels), alertes et déclarations de soupçon.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="label">Score de conformité</div><div class="value">87 / 100</div><div class="delta up">bon niveau</div></div>
+        <div class="kpi"><div class="label">Alertes actives</div><div class="value">3</div><div class="delta warn">à examiner</div></div>
+        <div class="kpi"><div class="label">Déclarations de soupçon</div><div class="value">1</div></div>
+      </div>
+
+      <div class="subtabs">
+        <div class="subtab active" data-sub="m4-tiers">Tiers — KYC</div>
+        <div class="subtab" data-sub="m4-alertes">Alertes</div>
+        <div class="subtab" data-sub="m4-declarations">Déclarations</div>
+        <div class="subtab" data-sub="m4-cartographie">Cartographie des risques</div>
+      </div>
+
+      <div class="subsection active" id="m4-tiers">
+        <div class="panel">
+          <table>
+            <thead><tr><th>Tiers</th><th>Type</th><th>Score de risque</th><th>Statut du contrôle</th></tr></thead>
+            <tbody>
+              <tr><td>M. Faucher</td><td>Fournisseur — particulier</td><td><span class="stamp success">Faible</span></td><td>Contrôlé le 28/06</td></tr>
+              <tr><td>Galerie Ambre SAS</td><td>Acheteur — professionnel</td><td><span class="stamp warning">Modéré</span></td><td>En cours</td></tr>
+              <tr><td>M. Kowalski</td><td>Fournisseur — particulier</td><td><span class="stamp danger">Élevé</span></td><td>Vigilance renforcée</td></tr>
+              <tr><td>Antiquités du Port</td><td>Acheteur — professionnel</td><td><span class="stamp success">Faible</span></td><td>Contrôlé le 30/06</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subsection" id="m4-alertes">
+        <div class="panel" style="padding:6px 0;">
+          <div style="padding:14px 20px; border-left:3px solid var(--danger); margin:8px 14px; background:var(--danger-bg); border-radius:6px;"><b>Niveau 4 — Vigilance complexe</b><br><span class="helper">M. Kowalski — paiement fractionné en espèces, montant cumulé &gt; seuil légal.</span></div>
+          <div style="padding:14px 20px; border-left:3px solid var(--warning); margin:8px 14px; background:var(--warning-bg); border-radius:6px;"><b>Niveau 3 — Vigilance renforcée</b><br><span class="helper">Galerie Ambre SAS — première transaction &gt; 3 000 €.</span></div>
+          <div style="padding:14px 20px; border-left:3px solid var(--info); margin:8px 14px; background:var(--info-bg); border-radius:6px;"><b>Niveau 2 — Vigilance standard</b><br><span class="helper">Contrôle d'identité à renouveler sous 30 jours.</span></div>
+          <div style="padding:14px 20px; border-left:3px solid var(--success); margin:8px 14px 14px; background:var(--success-bg); border-radius:6px;"><b>Niveau 1 — Vigilance simplifiée</b><br><span class="helper">Client habituel, historique conforme.</span></div>
+        </div>
+      </div>
+
+      <div class="subsection" id="m4-declarations">
+        <div class="panel">
+          <table>
+            <thead><tr><th>Référence</th><th>Tiers concerné</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-num">DS-2026-002</td><td>M. Kowalski</td><td>01/07/2026</td><td><span class="stamp warning">Envoyée à TRACFIN</span></td></tr>
+              <tr><td class="cell-num">DS-2026-001</td><td>Comptoir du Nord</td><td>14/03/2026</td><td><span class="stamp success">Classée</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subsection" id="m4-cartographie">
+        <div class="panel">
+          <div class="risk-grid">
+            <div class="risk-cell" style="background:var(--success);">Faible</div>
+            <div class="risk-cell" style="background:#6FA787;">Faible+</div>
+            <div class="risk-cell" style="background:var(--warning);">Modéré</div>
+            <div class="risk-cell" style="background:var(--danger);">Élevé</div>
+            <div class="risk-cell" style="background:#6FA787;">Faible+</div>
+            <div class="risk-cell" style="background:var(--warning);">Modéré</div>
+            <div class="risk-cell" style="background:var(--warning);">Modéré</div>
+            <div class="risk-cell" style="background:var(--danger);">Élevé</div>
+          </div>
+          <div class="helper" style="padding:0 20px 18px;">Cartographie croisant zone géographique, type d'objet et profil du tiers.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= M5 PARAMÈTRES ======================= -->
+    <section class="section" id="m5">
+      <div class="page-head">
+        <div class="eyebrow">Module M5</div>
+        <h1>Paramètres</h1>
+        <p>Configuration de l'établissement, des utilisateurs et de l'abonnement.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="cols">
+        <div class="submenu">
+          <div class="submenu-item active">Établissement actif</div>
+          <div class="submenu-item">Utilisateurs</div>
+          <div class="submenu-item">Abonnement</div>
+          <div class="submenu-item">Facturation</div>
+          <div class="submenu-item">Sécurité</div>
+        </div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field"><label>Raison sociale</label><input value="Antiquités &amp; Brocante Lefèvre"></div>
+            <div class="field"><label>SIRET</label><input class="mono" value="812 456 903 00021"></div>
+            <div class="field span2"><label>Adresse</label><input value="14 rue des Antiquaires, 76000 Rouen"></div>
+            <div class="field"><label>Activité principale</label><select><option>Antiquaire</option><option>Brocanteur</option><option>Bijoutier-horloger</option><option>Galerie d'art</option></select></div>
+            <div class="field"><label>Régime de TVA</label><select><option>Marge (biens d'occasion)</option><option>Normal</option><option>Mixte</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn">Annuler</button><button class="btn primary">Enregistrer</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= M6 MON COMPTE ======================= -->
+    <section class="section" id="m6">
+      <div class="page-head">
+        <div class="eyebrow">Module M6</div>
+        <h1>Mon compte</h1>
+        <p>Profil, sécurité et préférences personnelles.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="panel" style="padding:22px; display:flex; gap:18px; align-items:center;">
+        <div class="avatar" style="width:56px;height:56px;font-size:20px;">EV</div>
+        <div>
+          <div style="font-weight:600; font-size:15px;">Éléonore Verneuil</div>
+          <div class="helper" style="margin-top:2px;">eleonore@cabinet-verneuil.fr — Administratrice</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field"><label>Authentification à deux facteurs</label><select><option>Activée</option><option>Désactivée</option></select></div>
+          <div class="field"><label>Langue</label><select><option>Français</option><option>English</option></select></div>
+          <div class="field"><label>Notifications e-mail</label><select><option>Toutes</option><option>Alertes uniquement</option><option>Aucune</option></select></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead><tr><th>Date</th><th>Appareil</th><th>Localisation</th></tr></thead>
+          <tbody>
+            <tr><td>05/07/2026 — 09:12</td><td>Chrome / macOS</td><td>Rouen, FR</td></tr>
+            <tr><td>04/07/2026 — 18:44</td><td>Safari / iPhone</td><td>Rouen, FR</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================= M7 SUPPORT ======================= -->
+    <section class="section" id="m7">
+      <div class="page-head">
+        <div class="eyebrow">Module M7</div>
+        <h1>Support</h1>
+        <p>Aide, assistance et suivi de la disponibilité du service.</p>
+        <div class="ledger-rule"></div>
+      </div>
+
+      <div class="cols">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="panel" style="padding:18px;">
+            <div style="font-weight:600; margin-bottom:8px;">Assistant Traceo</div>
+            <div class="helper" style="margin-bottom:12px;">Réponses instantanées aux questions courantes (niveau 1).</div>
+            <button class="btn primary" style="width:100%;">Ouvrir le chat</button>
+          </div>
+          <div class="panel" style="padding:18px;">
+            <div style="font-weight:600; margin-bottom:8px;">Besoin d'aller plus loin ?</div>
+            <div class="helper" style="margin-bottom:12px;">Un conseiller vous répond sous 24h ouvrées (niveau 2).</div>
+            <button class="btn" style="width:100%;">Contacter un conseiller</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="panel" style="padding:18px;">
+            <div style="font-weight:600; margin-bottom:10px;">Statut des services</div>
+            <div class="badge-dot" style="margin-bottom:8px;"><span class="d"></span>Registre de police — opérationnel</div>
+            <div class="badge-dot" style="margin-bottom:8px;"><span class="d"></span>Facturation &amp; TVA — opérationnel</div>
+            <div class="badge-dot"><span class="d"></span>LCB-FT — opérationnel</div>
+          </div>
+          <div class="panel" style="padding:18px;">
+            <div style="font-weight:600; margin-bottom:10px;">Changelog récent</div>
+            <div class="helper">05/07/2026 — Ajout export FEC<br>28/06/2026 — Cartographie des risques LCB-FT<br>15/06/2026 — Mode contrôle registre de police</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  // Navigation modules
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(item.dataset.target).classList.add('active');
+    });
+  });
+
+  // Sous-onglets (M3, M4)
+  document.querySelectorAll('.subtabs').forEach(group=>{
+    group.querySelectorAll('.subtab').forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        group.querySelectorAll('.subtab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const parent = group.parentElement;
+        parent.querySelectorAll('.subsection').forEach(s=>s.classList.remove('active'));
+        parent.querySelector('#'+tab.dataset.sub).classList.add('active');
+      });
+    });
+  });
+
+  // Sous-menu paramètres (purement visuel)
+  document.querySelectorAll('.submenu-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      item.parentElement.querySelectorAll('.submenu-item').forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
