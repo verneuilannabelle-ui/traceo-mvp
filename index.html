@@ -324,6 +324,84 @@
     .content{padding:20px;}
     .cols{grid-template-columns:1fr;}
   }
+
+  /* ---------- Modal / Wizard ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(18,35,46,0.55);
+    z-index:100; align-items:flex-start; justify-content:center; padding:4vh 20px;
+    overflow-y:auto;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--panel); border-radius:14px; width:100%; max-width:680px;
+    box-shadow:0 20px 60px rgba(18,35,46,0.35); overflow:hidden;
+  }
+  .modal-head{
+    padding:20px 26px; border-bottom:1px solid var(--paper-line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-head h2{margin:0; font-size:19px; font-weight:600; color:var(--navy-900);}
+  .modal-close{cursor:pointer; color:var(--ink-soft); width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center;}
+  .modal-close:hover{background:var(--paper); color:var(--ink);}
+
+  .wizard-steps{display:flex; gap:0; padding:16px 26px 0;}
+  .wstep{
+    flex:1; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color:var(--ink-soft); padding-bottom:12px; border-bottom:3px solid var(--paper-line);
+    position:relative; font-weight:500;
+  }
+  .wstep .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:50%; background:var(--paper-line); color:var(--ink-soft);
+    font-size:11px; margin-right:6px; font-family:'IBM Plex Sans',sans-serif; font-weight:600;
+  }
+  .wstep.done{border-color:var(--success);}
+  .wstep.done .n{background:var(--success); color:#fff;}
+  .wstep.active{border-color:var(--brass); color:var(--navy-900);}
+  .wstep.active .n{background:var(--brass); color:#fff;}
+
+  .modal-body{padding:24px 26px; max-height:56vh; overflow-y:auto;}
+  .modal-foot{
+    padding:16px 26px; border-top:1px solid var(--paper-line); background:#FBFAF6;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  .doc-type-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .doc-type{
+    border:1.5px solid var(--paper-line); border-radius:10px; padding:13px 14px; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .doc-type:hover{border-color:var(--brass-light);}
+  .doc-type.selected{border-color:var(--brass); background:#FBF6EC;}
+  .doc-type .dt-name{font-weight:600; font-size:13.5px; margin-bottom:3px; color:var(--navy-900);}
+  .doc-type .dt-desc{font-size:11.5px; color:var(--ink-soft); line-height:1.4;}
+  .doc-type .dt-tag{display:inline-block; margin-top:6px; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--brass); text-transform:uppercase; letter-spacing:.04em;}
+
+  .line-items{border:1px solid var(--paper-line); border-radius:8px; overflow:hidden; margin-top:6px;}
+  .line-item{display:grid; grid-template-columns:1fr 70px 90px 90px 30px; gap:8px; padding:9px 12px; align-items:center; border-bottom:1px solid var(--paper-line); font-size:12.5px;}
+  .line-item:last-child{border-bottom:none;}
+  .line-item input{border:1px solid var(--paper-line); border-radius:6px; padding:6px 8px; font-size:12.5px; font-family:inherit; width:100%;}
+  .line-item .rm{cursor:pointer; color:var(--danger); text-align:center;}
+  .add-line{padding:9px 12px; font-size:12.5px; color:var(--brass); cursor:pointer; font-weight:600; background:#FBFAF6;}
+
+  .preview-doc{
+    border:1px solid var(--paper-line); border-radius:10px; padding:26px; background:#FEFDFB;
+    font-size:12.5px; line-height:1.6;
+  }
+  .preview-doc .pd-head{display:flex; justify-content:space-between; margin-bottom:20px;}
+  .preview-doc .pd-title{font-family:'Fraunces',serif; font-size:20px; font-weight:600; color:var(--navy-900);}
+  .preview-doc .pd-num{font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); font-size:11.5px; margin-top:3px;}
+  .preview-doc table{width:100%; border-collapse:collapse; margin:16px 0; font-size:12px;}
+  .preview-doc th{text-align:left; padding:7px 4px; border-bottom:1.5px solid var(--ink); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft);}
+  .preview-doc td{padding:7px 4px; border-bottom:1px solid var(--paper-line);}
+  .preview-doc .pd-total{display:flex; justify-content:flex-end; gap:30px; margin-top:6px; font-weight:600;}
+  .preview-mention{
+    margin-top:16px; padding:10px 13px; background:var(--info-bg); border-left:3px solid var(--info);
+    border-radius:6px; font-size:11.5px; color:#2C4D5E; font-style:italic;
+  }
+  .stepper-check{list-style:none; padding:0; margin:0; font-size:12.5px;}
+  .stepper-check li{display:flex; align-items:center; gap:8px; padding:6px 0; color:var(--ink-soft);}
+  .stepper-check li.ok{color:var(--success); font-weight:500;}
 </style>
 </head>
 <body>
@@ -504,7 +582,7 @@
 
       <div class="subsection active" id="m3-journal">
         <div class="toolbar">
-          <button class="btn primary">+ Nouvelle facture</button>
+          <button class="btn primary" onclick="openWizard()">+ Nouvelle facture</button>
           <button class="btn">Filtrer par régime</button>
         </div>
         <div class="panel">
@@ -740,6 +818,149 @@
   </div>
 </div>
 
+<!-- ======================= WIZARD M3.1 — NOUVELLE FACTURE ======================= -->
+<div class="modal-overlay" id="wizardOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Nouvelle facture de vente</h2>
+      <div class="modal-close" onclick="closeWizard()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </div>
+    </div>
+
+    <div class="wizard-steps">
+      <div class="wstep active" id="wstep-1"><span class="n">1</span>Type de document</div>
+      <div class="wstep" id="wstep-2"><span class="n">2</span>Client &amp; objet</div>
+      <div class="wstep" id="wstep-3"><span class="n">3</span>Lignes &amp; TVA</div>
+      <div class="wstep" id="wstep-4"><span class="n">4</span>Aperçu &amp; validation</div>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- ÉTAPE 1 — TYPE DE DOCUMENT -->
+      <div class="wpage" id="wpage-1">
+        <p class="helper" style="margin-top:0; margin-bottom:14px;">Sélectionnez le type de document correspondant à la vente. Traceo applique automatiquement les mentions légales requises.</p>
+        <div class="doc-type-grid">
+          <div class="doc-type selected" data-doc="recu" onclick="selectDoc(this)">
+            <div class="dt-name">Reçu simplifié</div>
+            <div class="dt-desc">Vente B2C &lt; 25 €</div>
+            <span class="dt-tag">e-reporting</span>
+          </div>
+          <div class="doc-type" data-doc="fact-simpl" onclick="selectDoc(this)">
+            <div class="dt-name">Facture simplifiée</div>
+            <div class="dt-desc">Vente B2C ≥ 25 €</div>
+            <span class="dt-tag">e-reporting</span>
+          </div>
+          <div class="doc-type" data-doc="fact-b2b" onclick="selectDoc(this)">
+            <div class="dt-name">Facture complète</div>
+            <div class="dt-desc">Vente B2B — mentions complètes</div>
+            <span class="dt-tag">Factur-X · Lot 2</span>
+          </div>
+          <div class="doc-type" data-doc="marge" onclick="selectDoc(this)">
+            <div class="dt-name">Facture régime marge</div>
+            <div class="dt-desc">Bien d'occasion — art. 297A CGI</div>
+            <span class="dt-tag">TVA non apparente</span>
+          </div>
+          <div class="doc-type" data-doc="normal" onclick="selectDoc(this)">
+            <div class="dt-name">Facture régime normal</div>
+            <div class="dt-desc">Objet neuf ou marge non applicable</div>
+            <span class="dt-tag">TVA apparente</span>
+          </div>
+          <div class="doc-type" data-doc="acompte" onclick="selectDoc(this)">
+            <div class="dt-name">Facture d'acompte</div>
+            <div class="dt-desc">Réservation avec versement partiel</div>
+            <span class="dt-tag">N° AC-XXXX</span>
+          </div>
+          <div class="doc-type" data-doc="avoir" onclick="selectDoc(this)">
+            <div class="dt-name">Note de crédit / Avoir</div>
+            <div class="dt-desc">Retour ou annulation partielle</div>
+            <span class="dt-tag">N° AV-XXXX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 — CLIENT & OBJET -->
+      <div class="wpage" id="wpage-2" style="display:none;">
+        <div class="form-grid" style="padding:0;">
+          <div class="field span2"><label>Type de client</label>
+            <select id="clientType" onchange="toggleClientFields()"><option value="particulier">Particulier</option><option value="pro">Professionnel</option></select>
+          </div>
+          <div class="field"><label>Nom / Raison sociale <span class="req">*</span></label><input id="clientNom" placeholder="M. Rivière"></div>
+          <div class="field" id="clientSiretField" style="display:none;"><label>SIRET</label><input placeholder="812 456 903 00021"></div>
+          <div class="field span2"><label>Adresse</label><input placeholder="8 rue du Vieux Marché, 76000 Rouen"></div>
+          <div class="field span2"><label>Objet lié (registre de police)</label>
+            <select><option>ROM-2026-0140 — Commode Louis-Philippe</option><option>ROM-2026-0139 — Miroir doré XIXe</option><option>Aucun objet — vente hors registre</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 3 — LIGNES & TVA -->
+      <div class="wpage" id="wpage-3" style="display:none;">
+        <div class="field" style="margin-bottom:14px;"><label>Lignes de facturation</label></div>
+        <div class="line-items" id="lineItems">
+          <div class="line-item">
+            <input value="Commode Louis-Philippe">
+            <input value="1" class="num">
+            <input value="890,00 €" class="num">
+            <input value="890,00 €" class="num" disabled>
+            <span class="rm" onclick="this.parentElement.remove()">✕</span>
+          </div>
+        </div>
+        <div class="add-line" onclick="addLine()">+ Ajouter une ligne</div>
+
+        <div class="info-box" style="margin-top:18px;">
+          Régime appliqué : <b id="regimeLabel">TVA sur marge</b> — la mention <code>« Régime particulier — biens d'occasion »</code> sera ajoutée automatiquement, TVA non apparente sur le document.
+        </div>
+
+        <div class="form-grid" style="padding:0; grid-template-columns:1fr 1fr;">
+          <div class="field"><label>Mode de règlement</label><select><option>Carte bancaire</option><option>Espèces</option><option>Virement</option><option>Chèque</option></select></div>
+          <div class="field"><label>Date d'échéance</label><input type="date"></div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 4 — APERÇU & VALIDATION -->
+      <div class="wpage" id="wpage-4" style="display:none;">
+        <ul class="stepper-check" style="margin-bottom:16px;">
+          <li class="ok">✓ Type de document conforme sélectionné</li>
+          <li class="ok">✓ Identité du client renseignée</li>
+          <li class="ok">✓ Mentions légales appliquées automatiquement</li>
+          <li class="ok">✓ Prêt pour transmission e-reporting</li>
+        </ul>
+        <div class="preview-doc">
+          <div class="pd-head">
+            <div>
+              <div class="pd-title">Facture</div>
+              <div class="pd-num">FA-2026-0312 — 05/07/2026</div>
+            </div>
+            <div style="text-align:right; font-size:11.5px; color:var(--ink-soft);">
+              Antiquités &amp; Brocante Lefèvre<br>14 rue des Antiquaires, 76000 Rouen<br>SIRET 812 456 903 00021
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--ink-soft); margin-bottom:4px;">Facturé à</div>
+          <div id="previewClient" style="font-weight:600; margin-bottom:14px;">M. Rivière</div>
+          <table>
+            <thead><tr><th>Désignation</th><th>Qté</th><th>PU</th><th>Total</th></tr></thead>
+            <tbody id="previewLines">
+              <tr><td>Commode Louis-Philippe</td><td>1</td><td>890,00 €</td><td>890,00 €</td></tr>
+            </tbody>
+          </table>
+          <div class="pd-total"><span>Total TTC</span><span>890,00 €</span></div>
+          <div class="preview-mention" id="previewMention">Régime particulier — biens d'occasion (art. 297A CGI). TVA non apparente sur la présente facture.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn" id="wizardBack" onclick="wizardBack()" style="visibility:hidden;">← Retour</button>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="closeWizard()">Annuler</button>
+        <button class="btn primary" id="wizardNext" onclick="wizardNext()">Continuer →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   // Navigation modules
   document.querySelectorAll('.nav-item').forEach(item=>{
@@ -764,13 +985,154 @@
     });
   });
 
-  // Sous-menu paramètres (purement visuel)
+  // Sous-menu paramètres
+  const paramContent = {
+    'Établissement actif': {
+      title:'Établissement actif',
+      body:`<div class="form-grid">
+        <div class="field"><label>Raison sociale</label><input value="Antiquités &amp; Brocante Lefèvre"></div>
+        <div class="field"><label>SIRET</label><input class="mono" value="812 456 903 00021"></div>
+        <div class="field span2"><label>Adresse</label><input value="14 rue des Antiquaires, 76000 Rouen"></div>
+        <div class="field"><label>Activité principale</label><select><option>Antiquaire</option><option>Brocanteur</option><option>Bijoutier-horloger</option><option>Galerie d'art</option></select></div>
+        <div class="field"><label>Régime de TVA</label><select><option>Marge (biens d'occasion)</option><option>Normal</option><option>Mixte</option></select></div>
+      </div>
+      <div class="form-actions"><button class="btn">Annuler</button><button class="btn primary">Enregistrer</button></div>`
+    },
+    'Utilisateurs': {
+      title:'Utilisateurs',
+      body:`<div style="padding:20px;">
+        <div class="toolbar" style="margin-bottom:16px;"><button class="btn primary">+ Inviter un utilisateur</button></div>
+        <table><thead><tr><th>Nom</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Éléonore Verneuil</td><td>Administratrice</td><td><span class="stamp success">Actif</span></td><td><button class="btn">Gérer</button></td></tr>
+          <tr><td>Marc Lefèvre</td><td>Vendeur</td><td><span class="stamp success">Actif</span></td><td><button class="btn">Gérer</button></td></tr>
+          <tr><td>Sophie Anger</td><td>Comptable — lecture seule</td><td><span class="stamp warning">Invitation envoyée</span></td><td><button class="btn">Relancer</button></td></tr>
+        </tbody></table>
+      </div>`
+    },
+    'Abonnement': {
+      title:'Abonnement',
+      body:`<div style="padding:22px;">
+        <div class="kpi-row" style="margin-bottom:18px;">
+          <div class="kpi"><div class="label">Formule actuelle</div><div class="value">Standard</div></div>
+          <div class="kpi"><div class="label">Établissements inclus</div><div class="value">1 / 1</div></div>
+          <div class="kpi"><div class="label">Prochain prélèvement</div><div class="value">01/08/2026</div></div>
+        </div>
+        <button class="btn primary">Changer de formule</button>
+      </div>`
+    },
+    'Facturation': {
+      title:'Facturation',
+      body:`<div style="padding:22px;">
+        <table><thead><tr><th>Date</th><th>Référence</th><th>Montant</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>01/07/2026</td><td class="cell-num">TRC-0726</td><td class="cell-num">49,00 €</td><td><button class="btn">Télécharger</button></td></tr>
+          <tr><td>01/06/2026</td><td class="cell-num">TRC-0626</td><td class="cell-num">49,00 €</td><td><button class="btn">Télécharger</button></td></tr>
+        </tbody></table>
+      </div>`
+    },
+    'Sécurité': {
+      title:'Sécurité',
+      body:`<div class="form-grid">
+        <div class="field"><label>Authentification à deux facteurs (établissement)</label><select><option>Obligatoire pour tous</option><option>Optionnelle</option></select></div>
+        <div class="field"><label>Durée de session</label><select><option>8 heures</option><option>24 heures</option><option>7 jours</option></select></div>
+        <div class="field span2"><label>Journal d'activité</label><input value="Conservation 10 ans — conforme obligations LCB-FT" disabled></div>
+      </div>
+      <div class="form-actions"><button class="btn primary">Enregistrer</button></div>`
+    }
+  };
   document.querySelectorAll('.submenu-item').forEach(item=>{
     item.addEventListener('click', ()=>{
       item.parentElement.querySelectorAll('.submenu-item').forEach(i=>i.classList.remove('active'));
       item.classList.add('active');
+      const data = paramContent[item.textContent.trim()];
+      if(data){
+        const panel = item.closest('.cols').querySelector('.panel');
+        panel.innerHTML = data.body;
+      }
     });
   });
+
+  // ---------- Wizard M3.1 — Nouvelle facture ----------
+  let wStep = 1;
+  const docLabels = {
+    recu:{name:'Reçu simplifié', regime:'Hors TVA — vente B2C < 25 €', mention:'Reçu simplifié conforme e-reporting B2C.'},
+    'fact-simpl':{name:'Facture simplifiée', regime:'TVA simplifiée B2C', mention:'Facture simplifiée conforme e-reporting B2C.'},
+    'fact-b2b':{name:'Facture complète B2B', regime:'TVA normale — mentions complètes', mention:'Facture complète à destination professionnelle (Factur-X — Lot 2).'},
+    marge:{name:'Facture régime marge', regime:'TVA sur marge', mention:'Régime particulier — biens d\'occasion (art. 297A CGI). TVA non apparente sur la présente facture.'},
+    normal:{name:'Facture régime normal', regime:'TVA normale — apparente', mention:'TVA apparente calculée sur le prix de vente total.'},
+    acompte:{name:'Facture d\'acompte', regime:'Acompte — N° AC-XXXX', mention:'Facture d\'acompte à valoir sur facture définitive.'},
+    avoir:{name:'Note de crédit / Avoir', regime:'Avoir — N° AV-XXXX', mention:'Note de crédit annulant ou réduisant une facture précédente.'}
+  };
+  let selectedDocType = 'recu';
+
+  function openWizard(){
+    document.getElementById('wizardOverlay').classList.add('open');
+    wStep = 1; renderWizardStep();
+  }
+  function closeWizard(){
+    document.getElementById('wizardOverlay').classList.remove('open');
+  }
+  function selectDoc(el){
+    document.querySelectorAll('.doc-type').forEach(d=>d.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDocType = el.dataset.doc;
+  }
+  function toggleClientFields(){
+    const isPro = document.getElementById('clientType').value === 'pro';
+    document.getElementById('clientSiretField').style.display = isPro ? 'flex' : 'none';
+  }
+  function addLine(){
+    const wrap = document.getElementById('lineItems');
+    const row = document.createElement('div');
+    row.className = 'line-item';
+    row.innerHTML = `<input placeholder="Désignation"><input placeholder="1" class="num"><input placeholder="0,00 €" class="num"><input placeholder="0,00 €" class="num" disabled><span class="rm" onclick="this.parentElement.remove()">✕</span>`;
+    wrap.appendChild(row);
+  }
+  function renderWizardStep(){
+    for(let i=1;i<=4;i++){
+      document.getElementById('wpage-'+i).style.display = (i===wStep)?'block':'none';
+      const stepEl = document.getElementById('wstep-'+i);
+      stepEl.classList.remove('active','done');
+      if(i<wStep) stepEl.classList.add('done');
+      if(i===wStep) stepEl.classList.add('active');
+    }
+    document.getElementById('wizardBack').style.visibility = (wStep===1)?'hidden':'visible';
+    document.getElementById('wizardNext').textContent = (wStep===4)?'Valider et enregistrer':'Continuer →';
+
+    if(wStep===3){
+      const doc = docLabels[selectedDocType];
+      document.getElementById('regimeLabel').textContent = doc.regime;
+    }
+    if(wStep===4){
+      const doc = docLabels[selectedDocType];
+      const clientNom = document.getElementById('clientNom').value || 'M. Rivière';
+      document.getElementById('previewClient').textContent = clientNom;
+      document.getElementById('previewMention').textContent = doc.mention;
+      // recompute preview lines from step 3 inputs
+      const rows = document.querySelectorAll('#lineItems .line-item');
+      let html = ''; let total = 0;
+      rows.forEach(r=>{
+        const inputs = r.querySelectorAll('input');
+        const label = inputs[0].value || '—';
+        const qty = inputs[1].value || '1';
+        const pu = inputs[2].value || '0,00 €';
+        const tot = inputs[3].value || pu;
+        html += `<tr><td>${label}</td><td>${qty}</td><td>${pu}</td><td>${tot}</td></tr>`;
+        const n = parseFloat((tot||'0').replace(/[^\d,.-]/g,'').replace(',','.'));
+        if(!isNaN(n)) total += n;
+      });
+      document.getElementById('previewLines').innerHTML = html || '<tr><td colspan="4">Aucune ligne</td></tr>';
+      document.querySelector('.pd-total span:last-child').textContent = total.toFixed(2).replace('.',',')+' €';
+    }
+  }
+  function wizardNext(){
+    if(wStep < 4){ wStep++; renderWizardStep(); }
+    else { closeWizard(); }
+  }
+  function wizardBack(){
+    if(wStep > 1){ wStep--; renderWizardStep(); }
+  }
 </script>
 </body>
 </html>
