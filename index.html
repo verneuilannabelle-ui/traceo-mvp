@@ -344,6 +344,23 @@
   .modal-close{cursor:pointer; color:var(--ink-soft); width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center;}
   .modal-close:hover{background:var(--paper); color:var(--ink);}
 
+  /* ---------- Connexion API ---------- */
+  .conn-pill{
+    display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:20px;
+    background:var(--paper); border:1px solid var(--paper-line); font-size:13px; color:var(--ink-soft);
+    cursor:pointer; user-select:none;
+  }
+  .conn-pill:hover{background:#fff;}
+  .conn-pill .dot{width:8px; height:8px; border-radius:50%; background:#B04A4A;}
+  .conn-pill.connected .dot{background:var(--success, #4A8B6B);}
+  .conn-pill.connected{color:var(--ink);}
+  .alert-banner{
+    padding:12px 18px; margin:0 0 14px; border-radius:8px; font-size:13.5px;
+    border-left:3px solid var(--warning); background:var(--warning-bg);
+  }
+  .alert-banner.danger{border-left-color:var(--danger); background:var(--danger-bg);}
+  .form-error{color:#B04A4A; font-size:13px; margin-top:8px;}
+
   .wizard-steps{display:flex; gap:0; padding:16px 26px 0;}
   .wstep{
     flex:1; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px;
@@ -440,6 +457,7 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="topbar-right">
+      <div id="connPill" class="conn-pill" onclick="openConnModal()"><span class="dot" id="connDot"></span><span id="connLabel">Non connecté</span></div>
       <div class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
       <div class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
       <div class="avatar">EV</div>
@@ -473,28 +491,36 @@
       <details class="form-panel">
         <summary>+ Nouvelle fiche d'achat <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div class="form-grid">
-          <div class="field"><label>Nom du vendeur <span class="req">*</span></label><input placeholder="Dupont"></div>
-          <div class="field"><label>Prénom <span class="req">*</span></label><input placeholder="Marie"></div>
-          <div class="field"><label>Adresse <span class="req">*</span></label><input placeholder="12 rue des Antiquaires, 76000 Rouen"></div>
-          <div class="field"><label>Pièce d'identité <span class="req">*</span></label><input placeholder="CNI n° 1234567890"></div>
-          <div class="field span2"><label>Description de l'objet <span class="req">*</span></label><textarea rows="2" placeholder="Nature, style, signes distinctifs, signature éventuelle…"></textarea></div>
-          <div class="field"><label>N° d'ordre <span class="req">*</span></label><input class="mono" placeholder="ROM-2026-0142" disabled></div>
-          <div class="field"><label>Prix d'achat <span class="req">*</span></label><input placeholder="€"></div>
-          <div class="field"><label>Mode de règlement</label><select><option>Espèces</option><option>Chèque</option><option>Virement</option></select></div>
-          <div class="field"><label>Photo de l'objet</label><input type="file"></div>
+          <div class="field"><label>Nom du vendeur <span class="req">*</span></label><input id="vendeurNom" placeholder="Dupont"></div>
+          <div class="field"><label>Prénom <span class="req">*</span></label><input id="vendeurPrenom" placeholder="Marie"></div>
+          <div class="field span2"><label>Adresse <span class="req">*</span></label><input id="vendeurAdresse" placeholder="12 rue des Antiquaires, 76000 Rouen"></div>
+          <div class="field"><label>Type de pièce <span class="req">*</span></label><select id="vendeurTypePiece"><option value="CNI">Carte d'identité</option><option value="PASSEPORT">Passeport</option><option value="TITRE_SEJOUR">Titre de séjour</option></select></div>
+          <div class="field"><label>N° de pièce d'identité <span class="req">*</span></label><input id="vendeurNumeroPiece" placeholder="1234567890"></div>
+          <div class="field span2"><label>Description de l'objet <span class="req">*</span></label><textarea id="descriptionObjet" rows="2" placeholder="Nature, style, signes distinctifs, signature éventuelle…"></textarea></div>
+          <div class="field"><label>N° d'ordre</label><input id="numeroOrdre" class="mono" placeholder="attribué à la validation" disabled></div>
+          <div class="field"><label>Prix d'achat <span class="req">*</span></label><input id="prixAchat" type="number" min="0" step="0.01" placeholder="€"></div>
+          <div class="field"><label>Mode de règlement</label>
+            <select id="modePaiement">
+              <option value="CB">Carte bancaire</option>
+              <option value="ESPECES">Espèces</option>
+              <option value="CHEQUE">Chèque</option>
+              <option value="VIREMENT">Virement</option>
+              <option value="AUTRE">Autre</option>
+            </select>
+          </div>
+          <div class="field"><label>Photo de l'objet <span class="helper">(OCR — Lot 1, à venir)</span></label><input type="file" disabled></div>
         </div>
-        <div class="form-actions"><button class="btn">Annuler</button><button class="btn primary">Valider la fiche</button></div>
+        <div id="ficheStatus" class="form-error" style="display:none;"></div>
+        <div class="form-actions"><button class="btn" onclick="resetFicheForm()">Annuler</button><button class="btn primary" onclick="submitFicheAchat()">Valider la fiche</button></div>
       </details>
+
+      <div id="alerteBanner" style="display:none;"></div>
 
       <div class="panel">
         <table>
           <thead><tr><th>N° ordre</th><th>Date</th><th>Objet</th><th>Vendeur</th><th>Prix d'achat</th><th>Statut</th><th></th></tr></thead>
-          <tbody>
-            <tr><td class="cell-num">ROM-2026-0142</td><td>05/07/2026</td><td>Commode Louis-Philippe</td><td>M. Dupont</td><td class="cell-num">480 €</td><td><span class="stamp warning">En attente</span></td><td><button class="btn">Voir</button></td></tr>
-            <tr><td class="cell-num">ROM-2026-0141</td><td>04/07/2026</td><td>Bracelet argent 925</td><td>Mme Lenoir</td><td class="cell-num">65 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
-            <tr><td class="cell-num">ROM-2026-0140</td><td>04/07/2026</td><td>Lot vaisselle Limoges</td><td>M. Faucher</td><td class="cell-num">120 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
-            <tr><td class="cell-num">ROM-2026-0139</td><td>03/07/2026</td><td>Miroir doré XIXe</td><td>Mme Auber</td><td class="cell-num">310 €</td><td><span class="stamp warning">En attente</span></td><td><button class="btn">Voir</button></td></tr>
-            <tr><td class="cell-num">ROM-2026-0138</td><td>02/07/2026</td><td>Fauteuil crapaud</td><td>M. Simonet</td><td class="cell-num">150 €</td><td><span class="stamp success">Validée</span></td><td><button class="btn">Voir</button></td></tr>
+          <tbody id="registreTableBody">
+            <tr><td colspan="7" class="helper" style="padding:16px;">Connectez-vous à l'API (pastille en haut à droite) pour charger le registre réel.</td></tr>
           </tbody>
         </table>
       </div>
@@ -664,22 +690,16 @@
         <div class="panel">
           <table>
             <thead><tr><th>Tiers</th><th>Type</th><th>Score de risque</th><th>Statut du contrôle</th></tr></thead>
-            <tbody>
-              <tr><td>M. Faucher</td><td>Fournisseur — particulier</td><td><span class="stamp success">Faible</span></td><td>Contrôlé le 28/06</td></tr>
-              <tr><td>Galerie Ambre SAS</td><td>Acheteur — professionnel</td><td><span class="stamp warning">Modéré</span></td><td>En cours</td></tr>
-              <tr><td>M. Kowalski</td><td>Fournisseur — particulier</td><td><span class="stamp danger">Élevé</span></td><td>Vigilance renforcée</td></tr>
-              <tr><td>Antiquités du Port</td><td>Acheteur — professionnel</td><td><span class="stamp success">Faible</span></td><td>Contrôlé le 30/06</td></tr>
+            <tbody id="tiersTableBody">
+              <tr><td colspan="4" class="helper" style="padding:16px;">Connectez-vous à l'API pour charger les tiers réels.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
       <div class="subsection" id="m4-alertes">
-        <div class="panel" style="padding:6px 0;">
-          <div style="padding:14px 20px; border-left:3px solid var(--danger); margin:8px 14px; background:var(--danger-bg); border-radius:6px;"><b>Niveau 4 — Vigilance complexe</b><br><span class="helper">M. Kowalski — paiement fractionné en espèces, montant cumulé &gt; seuil légal.</span></div>
-          <div style="padding:14px 20px; border-left:3px solid var(--warning); margin:8px 14px; background:var(--warning-bg); border-radius:6px;"><b>Niveau 3 — Vigilance renforcée</b><br><span class="helper">Galerie Ambre SAS — première transaction &gt; 3 000 €.</span></div>
-          <div style="padding:14px 20px; border-left:3px solid var(--info); margin:8px 14px; background:var(--info-bg); border-radius:6px;"><b>Niveau 2 — Vigilance standard</b><br><span class="helper">Contrôle d'identité à renouveler sous 30 jours.</span></div>
-          <div style="padding:14px 20px; border-left:3px solid var(--success); margin:8px 14px 14px; background:var(--success-bg); border-radius:6px;"><b>Niveau 1 — Vigilance simplifiée</b><br><span class="helper">Client habituel, historique conforme.</span></div>
+        <div class="panel" style="padding:6px 0;" id="alertesPanel">
+          <div class="helper" style="padding:16px 20px;">Connectez-vous à l'API pour charger les alertes réelles.</div>
         </div>
       </div>
 
@@ -961,7 +981,301 @@
   </div>
 </div>
 
+<!-- ======================= MODAL CONNEXION API ======================= -->
+<div class="modal-overlay" id="connOverlay">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h2>Connexion à l'API Traceo</h2>
+      <div class="modal-close" onclick="closeConnModal()">✕</div>
+    </div>
+    <div class="form-grid" style="padding:22px 26px;">
+      <div class="field span2"><label>Adresse de l'API</label><input id="connApiBase" value="http://localhost:3000"></div>
+      <div class="field span2"><label>Raison sociale <span class="helper">(uniquement pour créer un compte)</span></label><input id="connRaisonSociale" value="Antiquités &amp; Brocante Lefèvre"></div>
+      <div class="field span2"><label>Email</label><input id="connEmail" type="email" placeholder="eleonore@cabinet-verneuil.fr"></div>
+      <div class="field span2"><label>Mot de passe</label><input id="connPassword" type="password" placeholder="••••••••"></div>
+      <div class="field span2"><div id="connStatus" class="form-error" style="display:none;"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="creerCompte()">Créer un compte</button>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="closeConnModal()">Fermer</button>
+        <button class="btn primary" onclick="connecter()">Se connecter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+  // ===================================================================
+  // Connexion à l'API Traceo — auth, registre de police, LCB-FT
+  // ===================================================================
+  const traceo = {
+    apiBase: localStorage.getItem('traceoApiBase') || 'http://localhost:3000',
+    token: localStorage.getItem('traceoToken') || null,
+  };
+
+  function traceoFetch(path, options = {}) {
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+    if (traceo.token) headers['Authorization'] = 'Bearer ' + traceo.token;
+    return fetch(traceo.apiBase + path, Object.assign({}, options, { headers }));
+  }
+
+  function updateConnPill() {
+    const pill = document.getElementById('connPill');
+    const label = document.getElementById('connLabel');
+    if (traceo.token) {
+      pill.classList.add('connected');
+      label.textContent = 'Connecté à l\u2019API';
+    } else {
+      pill.classList.remove('connected');
+      label.textContent = 'Non connecté';
+    }
+  }
+
+  function openConnModal() {
+    document.getElementById('connApiBase').value = traceo.apiBase;
+    document.getElementById('connOverlay').classList.add('open');
+  }
+  function closeConnModal() {
+    document.getElementById('connOverlay').classList.remove('open');
+  }
+
+  function afficherStatutConnexion(message, estErreur) {
+    const el = document.getElementById('connStatus');
+    el.textContent = message;
+    el.style.display = message ? 'block' : 'none';
+    el.style.color = estErreur ? '#B04A4A' : 'var(--ink-soft)';
+  }
+
+  async function connecter() {
+    const apiBase = document.getElementById('connApiBase').value.trim().replace(/\/$/, '');
+    const email = document.getElementById('connEmail').value.trim();
+    const motDePasse = document.getElementById('connPassword').value;
+    traceo.apiBase = apiBase;
+
+    try {
+      const res = await fetch(apiBase + '/auth/connexion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, motDePasse }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        afficherStatutConnexion(data.erreur || 'Identifiants invalides', true);
+        return;
+      }
+      traceo.token = data.token;
+      localStorage.setItem('traceoApiBase', apiBase);
+      localStorage.setItem('traceoToken', traceo.token);
+      afficherStatutConnexion('', false);
+      updateConnPill();
+      closeConnModal();
+      chargerToutesLesDonnees();
+    } catch (err) {
+      afficherStatutConnexion('Impossible de joindre l\u2019API (' + apiBase + '). Vérifiez que docker compose tourne bien.', true);
+    }
+  }
+
+  async function creerCompte() {
+    const apiBase = document.getElementById('connApiBase').value.trim().replace(/\/$/, '');
+    const email = document.getElementById('connEmail').value.trim();
+    const motDePasse = document.getElementById('connPassword').value;
+    const raisonSociale = document.getElementById('connRaisonSociale').value.trim();
+
+    try {
+      const res = await fetch(apiBase + '/auth/inscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, motDePasse, raisonSociale }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        afficherStatutConnexion(data.erreur || 'Échec de la création du compte', true);
+        return;
+      }
+      afficherStatutConnexion('Compte créé — vous pouvez maintenant vous connecter.', false);
+    } catch (err) {
+      afficherStatutConnexion('Impossible de joindre l\u2019API (' + apiBase + ').', true);
+    }
+  }
+
+  function seDeconnecter() {
+    traceo.token = null;
+    localStorage.removeItem('traceoToken');
+    updateConnPill();
+  }
+
+  function formatDateFr(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('fr-FR');
+  }
+  function formatMontant(m) {
+    return Number(m).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
+  }
+  function numeroRegistre(numero, dateIso) {
+    const annee = new Date(dateIso).getFullYear();
+    return 'ROM-' + annee + '-' + String(numero).padStart(4, '0');
+  }
+
+  // ---------- M1 Registre de police ----------
+  function resetFicheForm() {
+    ['vendeurNom','vendeurPrenom','vendeurAdresse','vendeurNumeroPiece','descriptionObjet','prixAchat'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('numeroOrdre').value = '';
+    document.getElementById('ficheStatus').style.display = 'none';
+    document.getElementById('alerteBanner').style.display = 'none';
+  }
+
+  async function submitFicheAchat() {
+    const statusEl = document.getElementById('ficheStatus');
+    statusEl.style.display = 'none';
+
+    if (!traceo.token) {
+      statusEl.textContent = 'Connectez-vous à l\u2019API avant de valider une fiche (pastille en haut à droite).';
+      statusEl.style.display = 'block';
+      openConnModal();
+      return;
+    }
+
+    const payload = {
+      typeTransaction: 'ACHAT',
+      modePaiement: document.getElementById('modePaiement').value,
+      descriptionObjet: document.getElementById('descriptionObjet').value,
+      prixAchat: parseFloat(document.getElementById('prixAchat').value),
+      vendeurNom: document.getElementById('vendeurNom').value,
+      vendeurPrenom: document.getElementById('vendeurPrenom').value,
+      vendeurAdresse: document.getElementById('vendeurAdresse').value,
+      vendeurTypePiece: document.getElementById('vendeurTypePiece').value,
+      vendeurNumeroPiece: document.getElementById('vendeurNumeroPiece').value,
+    };
+
+    try {
+      const res = await traceoFetch('/registre', { method: 'POST', body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = typeof data.erreur === 'string' ? data.erreur : 'Champs invalides — vérifiez le formulaire.';
+        statusEl.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('numeroOrdre').value = numeroRegistre(data.transaction.numero, data.transaction.dateTransaction);
+
+      const banner = document.getElementById('alerteBanner');
+      if (data.alertesGenerees && data.alertesGenerees.length > 0) {
+        const motifs = data.alertesGenerees.map(a => a.motif).join(', ');
+        banner.className = 'alert-banner danger';
+        banner.innerHTML = '⚠ ' + data.alertesGenerees.length + ' alerte(s) LCB-FT générée(s) sur cette fiche : ' + motifs + '. Consultez le module M4.';
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+
+      resetFicheForm();
+      chargerRegistre();
+      chargerTiers();
+      chargerAlertes();
+    } catch (err) {
+      statusEl.textContent = 'Impossible de joindre l\u2019API.';
+      statusEl.style.display = 'block';
+    }
+  }
+
+  async function chargerRegistre() {
+    const tbody = document.getElementById('registreTableBody');
+    if (!traceo.token) return;
+    try {
+      const res = await traceoFetch('/registre');
+      const transactions = await res.json();
+      if (!res.ok) return;
+      if (transactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="helper" style="padding:16px;">Aucune fiche enregistrée pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = transactions.slice().reverse().map(t => `
+        <tr>
+          <td class="cell-num">${numeroRegistre(t.numero, t.dateTransaction)}</td>
+          <td>${formatDateFr(t.dateTransaction)}</td>
+          <td>${t.descriptionObjet}</td>
+          <td>${t.vendeurPrenom} ${t.vendeurNom}</td>
+          <td class="cell-num">${formatMontant(t.prixAchat)}</td>
+          <td><span class="stamp success">Enregistrée</span></td>
+          <td><button class="btn">Voir</button></td>
+        </tr>`).join('');
+    } catch (err) { /* silencieux — la pastille de connexion reflète déjà l'état */ }
+  }
+
+  // ---------- M4 LCB-FT ----------
+  function niveauRisqueLabel(niveau) {
+    const table = { FAIBLE: ['Faible','success'], STANDARD: ['Standard','success'], RENFORCE: ['Renforcé','warning'], COMPLEXE: ['Complexe','danger'] };
+    return table[niveau] || [niveau, 'warning'];
+  }
+  function statutControleLabel(statut) {
+    const table = { A_VERIFIER: 'À vérifier', VALIDE: 'Validé', REFUSE: 'Refusé' };
+    return table[statut] || statut;
+  }
+
+  async function chargerTiers() {
+    const tbody = document.getElementById('tiersTableBody');
+    if (!traceo.token) return;
+    try {
+      const res = await traceoFetch('/lcbft/tiers');
+      const tiers = await res.json();
+      if (!res.ok) return;
+      if (tiers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="helper" style="padding:16px;">Aucun tiers enregistré pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = tiers.map(t => {
+        const [label, classe] = niveauRisqueLabel(t.niveauRisque);
+        return `<tr>
+          <td>${t.prenom ? t.prenom + ' ' : ''}${t.nom}</td>
+          <td>${t.typeTiers === 'VENDEUR' ? 'Fournisseur — particulier' : 'Acheteur — professionnel'}</td>
+          <td><span class="stamp ${classe}">${label}</span></td>
+          <td>${statutControleLabel(t.statutControle)}</td>
+        </tr>`;
+      }).join('');
+    } catch (err) { /* silencieux */ }
+  }
+
+  async function chargerAlertes() {
+    const panel = document.getElementById('alertesPanel');
+    if (!traceo.token) return;
+    try {
+      const res = await traceoFetch('/alertes');
+      const alertes = await res.json();
+      if (!res.ok) return;
+      if (alertes.length === 0) {
+        panel.innerHTML = '<div class="helper" style="padding:16px 20px;">Aucune alerte active.</div>';
+        return;
+      }
+      const styleParNiveau = {
+        COMPLEXE: ['var(--danger)','var(--danger-bg)','Niveau 4 — Vigilance complexe'],
+        RENFORCEE: ['var(--warning)','var(--warning-bg)','Niveau 3 — Vigilance renforcée'],
+        STANDARD: ['var(--info)','var(--info-bg)','Niveau 2 — Vigilance standard'],
+        SIMPLIFIEE: ['var(--success)','var(--success-bg)','Niveau 1 — Vigilance simplifiée'],
+      };
+      panel.innerHTML = alertes.map(a => {
+        const [couleur, fond, titre] = styleParNiveau[a.niveau] || styleParNiveau.STANDARD;
+        const tiersNom = a.tiers ? (a.tiers.prenom ? a.tiers.prenom + ' ' : '') + a.tiers.nom : 'Tiers inconnu';
+        return `<div style="padding:14px 20px; border-left:3px solid ${couleur}; margin:8px 14px; background:${fond}; border-radius:6px;">
+          <b>${titre}</b> — <span class="stamp ${a.statut === 'NOUVELLE' ? 'warning' : 'success'}">${a.statut}</span><br>
+          <span class="helper">${tiersNom} — motif : ${a.motif}</span>
+        </div>`;
+      }).join('');
+    } catch (err) { /* silencieux */ }
+  }
+
+  function chargerToutesLesDonnees() {
+    chargerRegistre();
+    chargerTiers();
+    chargerAlertes();
+  }
+
+  // Au chargement de la page : restaurer la session si un token est déjà stocké
+  updateConnPill();
+  if (traceo.token) chargerToutesLesDonnees();
+
   // Navigation modules
   document.querySelectorAll('.nav-item').forEach(item=>{
     item.addEventListener('click', ()=>{
